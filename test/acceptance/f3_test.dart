@@ -5,17 +5,33 @@ import 'package:reto/core/models/app_state.dart';
 import 'package:reto/core/services/declarative_ui_builder.dart';
 
 class MockAppState extends AppState {
+  Orientation _orientation;
+  Size _screenSize;
+  bool _isAnimationActive;
+  double _animationProgress;
+
   MockAppState({
     Orientation orientation = Orientation.portrait,
     Size screenSize = const Size(400, 800),
     bool isAnimationActive = false,
     double animationProgress = 0.0,
-  }) : super() {
-    _orientation = orientation;
-    _screenSize = screenSize;
-    _isAnimationActive = isAnimationActive;
-    _animationProgress = animationProgress;
-  }
+  })  : _orientation = orientation,
+        _screenSize = screenSize,
+        _isAnimationActive = isAnimationActive,
+        _animationProgress = animationProgress,
+        super();
+
+  @override
+  Orientation get orientation => _orientation;
+
+  @override
+  Size get screenSize => _screenSize;
+
+  @override
+  bool get isAnimationActive => _isAnimationActive;
+
+  @override
+  double get animationProgress => _animationProgress;
 
   void setOrientation(Orientation orientation) {
     _orientation = orientation;
@@ -52,19 +68,15 @@ class FakeBuildContext implements BuildContext {
 }
 
 class FakeMediaQueryData implements MediaQueryData {
+  @override
   final Size size;
+  @override
   final Orientation orientation;
 
   FakeMediaQueryData({
     this.size = const Size(400, 800),
     this.orientation = Orientation.portrait,
   });
-
-  @override
-  Size get size => size;
-
-  @override
-  Orientation get orientation => orientation;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -102,7 +114,7 @@ void main() {
       expect(initialContainer.constraints?.maxWidth, isNot(equals(updatedContainer.constraints?.maxWidth)));
     });
 
-    test('UI handles invalid state gracefully', () {
+    testWidgets('UI handles invalid state gracefully', (tester) async {
       final appState = MockAppState(
         orientation: Orientation.portrait,
         screenSize: Size.zero,

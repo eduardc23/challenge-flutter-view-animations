@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:reto/core/services/animation_controller_service.dart';
@@ -24,7 +25,7 @@ class MockTickerProvider implements TickerProvider {
   }
 }
 
-class MockAnimationControllerService implements AnimationControllerService {
+class MockAnimationControllerService extends AnimationControllerService {
   bool controllerCreated = false;
   bool controllerDisposed = false;
   Duration? lastDuration;
@@ -33,7 +34,11 @@ class MockAnimationControllerService implements AnimationControllerService {
   int disposeCount = 0;
 
   @override
-  AnimationController createController(TickerProvider vsync) {
+  AnimationController createController(
+    TickerProvider vsync, {
+    Duration? duration,
+    Curve? curve,
+  }) {
     createCount++;
     controllerCreated = true;
     final controller = AnimationController(
@@ -52,7 +57,7 @@ class MockAnimationControllerService implements AnimationControllerService {
   }
 }
 
-class MockResponsiveLayoutService implements ResponsiveLayoutService {
+class MockResponsiveLayoutService extends ResponsiveLayoutService {
   @override
   double calculateAspectRatio(BuildContext context) {
     return 16 / 9;
@@ -79,7 +84,7 @@ class MockResponsiveLayoutService implements ResponsiveLayoutService {
   }
 
   @override
-  Size getResponsiveContainerSize(BuildContext context) {
+  Size getResponsiveContainerSize(BuildContext context, {double multiplier = 1.0}) {
     return const Size(400, 300);
   }
 }
@@ -106,8 +111,11 @@ class MockScreenData {
 }
 
 class _FakeMediaQueryData implements MediaQueryData {
+  @override
   final Size size;
+  @override
   final double devicePixelRatio;
+  @override
   final Orientation orientation;
 
   _FakeMediaQueryData({
@@ -115,15 +123,6 @@ class _FakeMediaQueryData implements MediaQueryData {
     this.devicePixelRatio = 2.0,
     this.orientation = Orientation.landscape,
   });
-
-  @override
-  Size get size => this.size;
-
-  @override
-  double get devicePixelRatio => this.devicePixelRatio;
-
-  @override
-  Orientation get orientation => this.orientation;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -187,7 +186,7 @@ void main() {
   });
 
   group('AnimatedResponsiveScreenWidget - f2 acceptance tests', () {
-    test('Widget animates correctly on orientation change', () {
+    testWidgets('Widget animates correctly on orientation change', (tester) async {
       final mockAnimationService = MockAnimationControllerService();
       final mockResponsiveService = MockResponsiveLayoutService();
 
@@ -197,18 +196,18 @@ void main() {
       );
 
       final testWidget = MaterialApp(
-        home: ChangeNotifierProvider<ResponsiveLayoutService>.value(
+        home: Provider<ResponsiveLayoutService>.value(
           value: mockResponsiveService,
           child: widget,
         ),
       );
 
-      final tester = WidgetTesterHelper.createTestableWidget(testWidget);
+      await WidgetTesterHelper.pumpTestableWidget(tester, testWidget);
 
       expect(find.byType(AnimatedResponsiveScreenWidget), findsOneWidget);
     });
 
-    test('Widget handles animation errors gracefully', () {
+    testWidgets('Widget handles animation errors gracefully', (tester) async {
       final mockAnimationService = MockAnimationControllerService();
       final mockResponsiveService = MockResponsiveLayoutService();
 
@@ -218,13 +217,13 @@ void main() {
       );
 
       final testWidget = MaterialApp(
-        home: ChangeNotifierProvider<ResponsiveLayoutService>.value(
+        home: Provider<ResponsiveLayoutService>.value(
           value: mockResponsiveService,
           child: widget,
         ),
       );
 
-      final tester = WidgetTesterHelper.createTestableWidget(testWidget);
+      await WidgetTesterHelper.pumpTestableWidget(tester, testWidget);
 
       expect(tester.takeException(), isNull);
     });
@@ -232,10 +231,8 @@ void main() {
 }
 
 class WidgetTesterHelper {
-  static WidgetTester createTestableWidget(Widget widget) {
-    return WidgetTester(
-      builder: (tester) => TestApp(widget: widget),
-    );
+  static Future<void> pumpTestableWidget(WidgetTester tester, Widget widget) {
+    return tester.pumpWidget(TestApp(widget: widget));
   }
 }
 

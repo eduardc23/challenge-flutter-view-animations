@@ -10,7 +10,7 @@ class MockLoggerClient implements LoggerClient {
   Exception? thrownException;
 
   @override
-  void debug(String message) {
+  void debug(String message, {Map<String, dynamic>? context}) {
     if (shouldThrow) {
       thrownException = Exception('Mock debug error');
       throw thrownException!;
@@ -20,7 +20,7 @@ class MockLoggerClient implements LoggerClient {
   }
 
   @override
-  void info(String message) {
+  void info(String message, {Map<String, dynamic>? context}) {
     if (shouldThrow) {
       thrownException = Exception('Mock info error');
       throw thrownException!;
@@ -30,7 +30,7 @@ class MockLoggerClient implements LoggerClient {
   }
 
   @override
-  void warning(String message) {
+  void warning(String message, {Map<String, dynamic>? context}) {
     if (shouldThrow) {
       thrownException = Exception('Mock warning error');
       throw thrownException!;
@@ -40,7 +40,12 @@ class MockLoggerClient implements LoggerClient {
   }
 
   @override
-  void error(String message) {
+  void error(
+    String message, {
+    Map<String, dynamic>? context,
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     if (shouldThrow) {
       thrownException = Exception('Mock error');
       throw thrownException!;
@@ -50,7 +55,12 @@ class MockLoggerClient implements LoggerClient {
   }
 
   @override
-  void fatal(String message) {
+  void fatal(
+    String message, {
+    Map<String, dynamic>? context,
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     if (shouldThrow) {
       thrownException = Exception('Mock fatal error');
       throw thrownException!;

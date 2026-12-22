@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 /// Contrato abstracto para el cliente de logging.
 /// Las implementaciones concretas deben proveer métodos para registrar
 /// mensajes de diferentes niveles de severidad.
@@ -42,6 +44,6 @@ extension LoggerClientUIExtension on LoggerClient {
 
   /// Registra un error en la UI.
   void logUIError(String message, {Object? error, StackTrace? stackTrace}) {
-    error(message, error: error, stackTrace: stackTrace);
+    this.error(message, error: error, stackTrace: stackTrace);
   }
 }

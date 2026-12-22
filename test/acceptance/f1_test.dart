@@ -21,22 +21,39 @@ class FakeBuildContext implements BuildContext {
 
   FakeBuildContext(this.mockScreenData);
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.memberName == #mediaQuery) {
-      return _FakeMediaQueryData(
-        size: mockScreenData.size,
-        devicePixelRatio: mockScreenData.devicePixelRatio,
-        orientation: mockScreenData.orientation,
+  /// MediaQuery que expone los datos simulados de pantalla.
+  MediaQuery get _mediaQuery => MediaQuery(
+        data: _FakeMediaQueryData(
+          size: mockScreenData.size,
+          devicePixelRatio: mockScreenData.devicePixelRatio,
+          orientation: mockScreenData.orientation,
+        ),
+        child: const SizedBox.shrink(),
       );
+
+  /// `debugCheckHasMediaQuery` acepta el contexto si su widget es un MediaQuery.
+  @override
+  Widget get widget => _mediaQuery;
+
+  /// `MediaQuery.of(context)` resuelve los datos por esta via.
+  @override
+  T? dependOnInheritedWidgetOfExactType<T extends InheritedWidget>({Object? aspect}) {
+    if (T == MediaQuery) {
+      return _mediaQuery as T;
     }
-    return super.noSuchMethod(invocation);
+    return null;
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeMediaQueryData implements MediaQueryData {
+  @override
   final Size size;
+  @override
   final double devicePixelRatio;
+  @override
   final Orientation orientation;
 
   _FakeMediaQueryData({
@@ -46,19 +63,10 @@ class _FakeMediaQueryData implements MediaQueryData {
   });
 
   @override
-  Size get size => this.size;
-
-  @override
-  double get devicePixelRatio => this.devicePixelRatio;
-
-  @override
-  Orientation get orientation => this.orientation;
-
-  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class MockResponsiveLayoutService implements ResponsiveLayoutService {
+class MockResponsiveLayoutService extends ResponsiveLayoutService {
   double? mockAspectRatio;
   Orientation? mockOrientation;
 
@@ -146,7 +154,7 @@ void main() {
   });
 
   group('ResponsiveScreenWidget - f1 acceptance tests', () {
-    test('Widget renders correctly in portrait mode', () {
+    testWidgets('Widget renders correctly in portrait mode', (tester) async {
       final mockService = MockResponsiveLayoutService();
       mockService.mockAspectRatio = 0.5;
       mockService.mockOrientation = Orientation.portrait;
@@ -155,12 +163,12 @@ void main() {
         layoutService: mockService,
       );
 
-      final tester = WidgetTesterHelper.createTestableWidget(widget);
+      await WidgetTesterHelper.pumpTestableWidget(tester, widget);
 
       expect(find.byType(ResponsiveScreenWidget), findsOneWidget);
     });
 
-    test('Widget renders correctly in landscape mode', () {
+    testWidgets('Widget renders correctly in landscape mode', (tester) async {
       final mockService = MockResponsiveLayoutService();
       mockService.mockAspectRatio = 2.0;
       mockService.mockOrientation = Orientation.landscape;
@@ -169,12 +177,12 @@ void main() {
         layoutService: mockService,
       );
 
-      final tester = WidgetTesterHelper.createTestableWidget(widget);
+      await WidgetTesterHelper.pumpTestableWidget(tester, widget);
 
       expect(find.byType(ResponsiveScreenWidget), findsOneWidget);
     });
 
-    test('Widget handles orientation change', () {
+    testWidgets('Widget handles orientation change', (tester) async {
       final mockService = MockResponsiveLayoutService();
       mockService.mockAspectRatio = 1.0;
       mockService.mockOrientation = Orientation.portrait;
@@ -183,17 +191,18 @@ void main() {
         layoutService: mockService,
       );
 
-      final tester = WidgetTesterHelper.createTestableWidget(widget);
+      await WidgetTesterHelper.pumpTestableWidget(tester, widget);
 
       expect(find.byType(ResponsiveScreenWidget), findsOneWidget);
 
       mockService.mockOrientation = Orientation.landscape;
       mockService.mockAspectRatio = 2.0;
 
-      tester.binding.window.physicalSizeTestValue = const Size(800, 400);
-      tester.binding.window.devicePixelRatioTestValue = 2.0;
+      tester.view.physicalSize = const Size(800, 400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
 
-      tester.pump();
+      await tester.pump();
 
       expect(find.byType(ResponsiveScreenWidget), findsOneWidget);
     });
@@ -201,10 +210,8 @@ void main() {
 }
 
 class WidgetTesterHelper {
-  static WidgetTester createTestableWidget(Widget widget) {
-    return WidgetTester(
-      binding: TestWidgetsFlutterBinding.ensureInitialized(),
-    )..buildWidget(
+  static Future<void> pumpTestableWidget(WidgetTester tester, Widget widget) {
+    return tester.pumpWidget(
       MaterialApp(
         home: Scaffold(body: widget),
       ),
