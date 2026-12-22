@@ -1,5 +1,6 @@
-// TODO(reto): archivo stubbeado; implementa los cuerpos.
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
 
 class ScreenData {
   final Size size;
@@ -25,7 +26,10 @@ class ScreenData {
   bool get isLandscape => orientation == Orientation.landscape;
   bool get isHighDensity => devicePixelRatio >= 3.0;
   bool get isLowDensity => devicePixelRatio <= 1.0;
-  bool get hasExtremeDimensions => size.width == 0 || size.height == 0;
+  /// Menos de 1 px lógico por lado (o un tamaño no finito) no permite
+  /// calcular proporciones con sentido.
+  bool get hasExtremeDimensions =>
+      !size.isFinite || size.width < 1 || size.height < 1;
 }
 
 class ResponsiveLayoutService {
@@ -36,26 +40,49 @@ class ResponsiveLayoutService {
   static const double lowDensityScaleFactor = 1.2;
 
   double calculateAspectRatio(BuildContext context) {
-    throw UnimplementedError('TODO(reto): calculateAspectRatio');
+    final data = ScreenData.fromContext(context);
+    // Evita 0/0 (NaN) y la división por cero (Infinity).
+    if (data.hasExtremeDimensions) return defaultAspectRatio;
+    return (data.size.width / data.size.height)
+        .clamp(portraitAspectRatio, landscapeAspectRatio);
   }
 
   Orientation getOrientation(BuildContext context) {
-    throw UnimplementedError('TODO(reto): getOrientation');
+    return ScreenData.fromContext(context).orientation;
   }
 
   bool isPortraitMode(BuildContext context) {
-    throw UnimplementedError('TODO(reto): isPortraitMode');
+    return ScreenData.fromContext(context).isPortrait;
   }
 
   bool isLandscapeMode(BuildContext context) {
-    throw UnimplementedError('TODO(reto): isLandscapeMode');
+    return ScreenData.fromContext(context).isLandscape;
   }
 
-  double getScaledSize(BuildContext context, double baseWidth, double baseHeight) {
-    throw UnimplementedError('TODO(reto): getScaledSize');
+  double getScaledSize(
+    BuildContext context,
+    double baseWidth,
+    double baseHeight,
+  ) {
+    final data = ScreenData.fromContext(context);
+    if (data.hasExtremeDimensions || baseWidth <= 0 || baseHeight <= 0) {
+      return 1.0;
+    }
+    final scale = math.min(
+      data.size.width / baseWidth,
+      data.size.height / baseHeight,
+    );
+    return scale;
   }
 
-  Size getResponsiveContainerSize(BuildContext context, {double multiplier = 1.0}) {
-    throw UnimplementedError('TODO(reto): getResponsiveContainerSize');
+  Size getResponsiveContainerSize(
+    BuildContext context, {
+    double multiplier = 1.0,
+  }) {
+    final data = ScreenData.fromContext(context);
+    if (data.hasExtremeDimensions) return Size.zero;
+    final safeMultiplier =
+        multiplier.isFinite ? multiplier.clamp(0.0, 1.0) : 1.0;
+    return data.size * safeMultiplier;
   }
 }
