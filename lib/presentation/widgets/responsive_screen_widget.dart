@@ -12,12 +12,14 @@ class ResponsiveScreenWidget extends StatelessWidget {
   final ResponsiveLayoutService? layoutService;
   final Trail trail;
   final Animation<double> entrance;
+  final VoidCallback? onShowState;
 
   const ResponsiveScreenWidget({
     super.key,
     this.layoutService,
     this.trail = Trail.sample,
     this.entrance = kAlwaysCompleteAnimation,
+    this.onShowState,
   });
 
   static const Offset _portraitEntrance = Offset(0, 48);
@@ -57,7 +59,7 @@ class ResponsiveScreenWidget extends StatelessWidget {
           SizedBox(
             width: size.width,
             height: size.height * heroFactor,
-            child: _buildHero(),
+            child: _buildHeroWithAction(),
           ),
           SafeArea(top: false, child: _buildInfo(size.width, _portraitEntrance)),
         ],
@@ -69,7 +71,7 @@ class ResponsiveScreenWidget extends StatelessWidget {
     final infoWidth = math.min(size.width * 0.5, _maxInfoWidth);
     return Row(
       children: [
-        Expanded(child: _buildHero()),
+        Expanded(child: _buildHeroWithAction()),
         SizedBox(
           width: infoWidth,
           child: SafeArea(
@@ -79,6 +81,32 @@ class ResponsiveScreenWidget extends StatelessWidget {
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildHeroWithAction() {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _buildHero(),
+        if (onShowState != null)
+          SafeArea(
+            left: false,
+            right: false,
+            bottom: false,
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: IconButton.filledTonal(
+                  onPressed: onShowState,
+                  tooltip: 'Ver estado de la pantalla',
+                  icon: const Icon(Icons.info_outline),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
