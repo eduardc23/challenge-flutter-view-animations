@@ -1,30 +1,31 @@
-// TODO(reto): archivo stubbeado; implementa los cuerpos.
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 
 class AnimationControllerService {
   static const Duration defaultDuration = Duration(milliseconds: 300);
   static const Curve defaultCurve = Curves.easeInOut;
 
-  final List<AnimationController> _activeControllers = [];
+  final Map<AnimationController, Curve> _activeControllers = {};
 
-  AnimationController createController(TickerProvider vsync, {
+  AnimationController createController(
+    TickerProvider vsync, {
     Duration? duration,
     Curve? curve,
   }) {
-    throw UnimplementedError('TODO(reto): createController');
-  }
-
-  void _handleAnimationStatus(AnimationController controller, AnimationStatus status) {
-    throw UnimplementedError('TODO(reto): _handleAnimationStatus');
+    final controller = AnimationController(
+      vsync: vsync,
+      duration: duration ?? defaultDuration,
+    );
+    _activeControllers[controller] = curve ?? defaultCurve;
+    return controller;
   }
 
   void disposeController(AnimationController controller) {
-    throw UnimplementedError('TODO(reto): disposeController');
+    if (_activeControllers.remove(controller) == null) return;
+    controller.dispose();
   }
 
   void disposeAllControllers() {
-    throw UnimplementedError('TODO(reto): disposeAllControllers');
+    _activeControllers.keys.toList().forEach(disposeController);
   }
 
   bool isAnimating(AnimationController controller) {
@@ -32,19 +33,19 @@ class AnimationControllerService {
   }
 
   void pauseController(AnimationController controller) {
-    throw UnimplementedError('TODO(reto): pauseController');
+    controller.stop(canceled: false);
   }
 
   void resumeController(AnimationController controller) {
-    throw UnimplementedError('TODO(reto): resumeController');
+    if (!controller.isCompleted) controller.forward();
   }
 
   void resetController(AnimationController controller) {
-    throw UnimplementedError('TODO(reto): resetController');
+    controller.reset();
   }
 
   void handleOrientationChange(AnimationController controller) {
-    throw UnimplementedError('TODO(reto): handleOrientationChange');
+    controller.forward(from: 0);
   }
 
   Animation<double> createCurvedAnimation(
@@ -52,7 +53,11 @@ class AnimationControllerService {
     Curve? forwardCurve,
     Curve? reverseCurve,
   }) {
-    throw UnimplementedError('TODO(reto): createCurvedAnimation');
+    return CurvedAnimation(
+      parent: controller,
+      curve: forwardCurve ?? _activeControllers[controller] ?? defaultCurve,
+      reverseCurve: reverseCurve,
+    );
   }
 
   int get activeControllerCount => _activeControllers.length;

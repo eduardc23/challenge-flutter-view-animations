@@ -1,8 +1,8 @@
-// TODO(reto): archivo stubbeado; implementa los cuerpos.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/services/animation_controller_service.dart';
 import '../../core/services/responsive_layout_service.dart';
+import 'responsive_screen_widget.dart';
 
 class AnimatedResponsiveScreenWidget extends StatefulWidget {
   final AnimationControllerService? animationService;
@@ -21,77 +21,138 @@ class AnimatedResponsiveScreenWidget extends StatefulWidget {
 
 class _AnimatedResponsiveScreenWidgetState
     extends State<AnimatedResponsiveScreenWidget>
-    with SingleTickerProviderStateMixin {
-  late AnimationControllerService _animationService;
-  late ResponsiveLayoutService _layoutService;
+    with TickerProviderStateMixin {
+  static const Duration _entranceDuration = Duration(milliseconds: 800);
+
+  late final AnimationControllerService _animationService;
+  late final ResponsiveLayoutService _layoutService;
   AnimationController? _animationController;
-  Animation<double>? _fadeAnimation;
-  Animation<Offset>? _slideAnimation;
+  Animation<double> _animation = kAlwaysCompleteAnimation;
   Orientation? _previousOrientation;
   bool _hasError = false;
-  String? _errorMessage;
 
   @override
   void initState() {
-    throw UnimplementedError('TODO(reto): initState');
-  }
-
-  void _initializeServices() {
-    throw UnimplementedError('TODO(reto): _initializeServices');
+    super.initState();
+    _animationService =
+        widget.animationService ?? context.read<AnimationControllerService>();
+    _layoutService =
+        widget.layoutService ?? context.read<ResponsiveLayoutService>();
+    _initializeAnimation();
   }
 
   void _initializeAnimation() {
-    throw UnimplementedError('TODO(reto): _initializeAnimation');
+    try {
+      final controller = _animationService.createController(
+        this,
+        duration: _entranceDuration,
+      );
+      _animationController = controller;
+      controller.value = 1;
+      _animation = controller;
+      _hasError = false;
+    } catch (error, stackTrace) {
+      _handleAnimationError(error, stackTrace);
+    }
   }
 
-  void _handleAnimationError(dynamic error) {
-    throw UnimplementedError('TODO(reto): _handleAnimationError');
+  void _handleAnimationError(Object error, StackTrace stackTrace) {
+    _disposeController();
+    _animation = kAlwaysCompleteAnimation;
+    _hasError = true;
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'reto',
+        context: ErrorDescription('al animar el cambio de orientación'),
+      ),
+    );
   }
 
   @override
   void didChangeDependencies() {
-    throw UnimplementedError('TODO(reto): didChangeDependencies');
+    super.didChangeDependencies();
+    final orientation = _layoutService.getOrientation(context);
+    final hasRotated =
+        _previousOrientation != null && _previousOrientation != orientation;
+    _previousOrientation = orientation;
+    if (hasRotated) _startAnimation();
   }
 
-  void _checkOrientationChange() {
-    throw UnimplementedError('TODO(reto): _checkOrientationChange');
+  void _startAnimation() {
+    final controller = _animationController;
+    if (controller == null) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      controller.value = 1;
+      return;
+    }
+    try {
+      _animationService.handleOrientationChange(controller);
+    } catch (error, stackTrace) {
+      _handleAnimationError(error, stackTrace);
+    }
   }
 
-  void _handleOrientationChange(Orientation newOrientation) {
-    throw UnimplementedError('TODO(reto): _handleOrientationChange');
+  void _retryAnimation() {
+    setState(_initializeAnimation);
+    _startAnimation();
+  }
+
+  void _disposeController() {
+    final controller = _animationController;
+    _animationController = null;
+    if (controller != null) _animationService.disposeController(controller);
   }
 
   @override
   void dispose() {
-    throw UnimplementedError('TODO(reto): dispose');
+    _disposeController();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    throw UnimplementedError('TODO(reto): build');
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ResponsiveScreenWidget(
+          layoutService: _layoutService,
+          entrance: _animation,
+        ),
+        if (_hasError)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: _buildErrorBar(),
+          ),
+      ],
+    );
   }
 
-  Widget _buildContent(BuildContext context) {
-    throw UnimplementedError('TODO(reto): _buildContent');
-  }
-
-  Widget _buildOrientationIndicator(Orientation orientation) {
-    throw UnimplementedError('TODO(reto): _buildOrientationIndicator');
-  }
-
-  Widget _buildAspectRatioDisplay(double aspectRatio) {
-    throw UnimplementedError('TODO(reto): _buildAspectRatioDisplay');
-  }
-
-  Widget _buildResponsiveContainer(double aspectRatio, BuildContext context) {
-    throw UnimplementedError('TODO(reto): _buildResponsiveContainer');
-  }
-
-  Widget _buildErrorWidget() {
-    throw UnimplementedError('TODO(reto): _buildErrorWidget');
-  }
-
-  void _retryAnimation() {
-    throw UnimplementedError('TODO(reto): _retryAnimation');
+  Widget _buildErrorBar() {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.errorContainer,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'La animación no está disponible.',
+                  style: TextStyle(color: colors.onErrorContainer),
+                ),
+              ),
+              TextButton(
+                onPressed: _retryAnimation,
+                child: const Text('Reintentar'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

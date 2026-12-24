@@ -11,12 +11,17 @@ import 'trail/trail_info.dart';
 class ResponsiveScreenWidget extends StatelessWidget {
   final ResponsiveLayoutService? layoutService;
   final Trail trail;
+  final Animation<double> entrance;
 
   const ResponsiveScreenWidget({
     super.key,
     this.layoutService,
     this.trail = Trail.sample,
+    this.entrance = kAlwaysCompleteAnimation,
   });
+
+  static const Offset _portraitEntrance = Offset(0, 48);
+  static const Offset _landscapeEntrance = Offset(48, 0);
 
   static const double _maxInfoWidth = 640;
 
@@ -54,7 +59,7 @@ class ResponsiveScreenWidget extends StatelessWidget {
             height: size.height * heroFactor,
             child: _buildHero(),
           ),
-          SafeArea(top: false, child: _buildInfo(size.width)),
+          SafeArea(top: false, child: _buildInfo(size.width, _portraitEntrance)),
         ],
       ),
     );
@@ -69,7 +74,9 @@ class ResponsiveScreenWidget extends StatelessWidget {
           width: infoWidth,
           child: SafeArea(
             left: false,
-            child: SingleChildScrollView(child: _buildInfo(infoWidth)),
+            child: SingleChildScrollView(
+              child: _buildInfo(infoWidth, _landscapeEntrance),
+            ),
           ),
         ),
       ],
@@ -80,17 +87,23 @@ class ResponsiveScreenWidget extends StatelessWidget {
     return TrailHero(
       imageUrl: trail.imageUrl,
       semanticLabel: 'Foto de ${trail.name}',
+      entrance: entrance,
     );
   }
 
-  Widget _buildInfo(double availableWidth) {
+  Widget _buildInfo(double availableWidth, Offset entranceOffset) {
     final spacing = _getSpacing(availableWidth);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _maxInfoWidth),
         child: Padding(
           padding: EdgeInsets.all(spacing),
-          child: TrailInfo(trail: trail, spacing: spacing),
+          child: TrailInfo(
+            trail: trail,
+            spacing: spacing,
+            entrance: entrance,
+            entranceOffset: entranceOffset,
+          ),
         ),
       ),
     );

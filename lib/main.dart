@@ -5,7 +5,7 @@ import 'core/models/app_state.dart';
 import 'core/services/responsive_layout_service.dart';
 import 'core/services/animation_controller_service.dart';
 import 'core/services/declarative_ui_builder.dart';
-import 'presentation/widgets/responsive_screen_widget.dart';
+import 'presentation/widgets/animated_responsive_screen_widget.dart';
 
 void main() {
   runApp(
@@ -32,7 +32,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const ResponsiveScreenWidget(),
+      home: const AnimatedResponsiveScreenWidget(),
     );
   }
 }

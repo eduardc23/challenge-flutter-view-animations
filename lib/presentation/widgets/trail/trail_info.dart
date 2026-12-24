@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/models/trail.dart';
+import 'staggered_entrance.dart';
 
 class TrailInfo extends StatelessWidget {
   final Trail trail;
   final double spacing;
+  final Animation<double> entrance;
+  final Offset entranceOffset;
 
-  const TrailInfo({super.key, required this.trail, required this.spacing});
+  const TrailInfo({
+    super.key,
+    required this.trail,
+    required this.spacing,
+    this.entrance = kAlwaysCompleteAnimation,
+    this.entranceOffset = Offset.zero,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -14,25 +23,63 @@ class TrailInfo extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          trail.name,
-          style: theme.textTheme.headlineMedium
-              ?.copyWith(fontWeight: FontWeight.bold),
+        _entrance(
+          0,
+          Text(
+            trail.name,
+            style: theme.textTheme.headlineMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
         ),
         const SizedBox(height: 8),
+        _entrance(1, _buildSummary()),
+        SizedBox(height: spacing),
+        _buildStats(),
+        SizedBox(height: spacing),
+        _entrance(6, _buildDescription(theme)),
+        SizedBox(height: spacing),
+        _entrance(7, _buildItinerary(theme)),
+      ],
+    );
+  }
+
+  Widget _entrance(int order, Widget child) {
+    return StaggeredEntrance(
+      animation: entrance,
+      order: order,
+      beginOffset: entranceOffset,
+      child: child,
+    );
+  }
+
+  Widget _buildSummary() {
+    return Column(
+      children: [
         _IconLabel(icon: Icons.place_outlined, label: trail.location),
         const SizedBox(height: 4),
         _IconLabel(
           icon: Icons.star_rounded,
           label: '${_decimal(trail.rating)} (${trail.reviewCount} reseñas)',
         ),
-        SizedBox(height: spacing),
-        _buildStats(),
-        SizedBox(height: spacing),
+      ],
+    );
+  }
+
+  Widget _buildDescription(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Text('Sobre la ruta', style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         Text(trail.description, style: theme.textTheme.bodyLarge),
-        SizedBox(height: spacing),
+      ],
+    );
+  }
+
+  Widget _buildItinerary(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Text('Itinerario', style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         for (final stop in trail.stops) _StopRow(stop: stop),
@@ -59,15 +106,18 @@ class TrailInfo extends StatelessWidget {
           spacing: gap,
           runSpacing: gap,
           children: [
-            for (final (icon, value, label) in [
+            for (final (index, (icon, value, label)) in [
               (Icons.route, '${_decimal(trail.distanceKm)} km', 'Distancia'),
               (Icons.trending_up, '${trail.elevationGainM} m', 'Desnivel'),
               (Icons.schedule, '$hours h $minutes min', 'Duración'),
               (Icons.terrain, trail.difficulty, 'Dificultad'),
-            ])
+            ].indexed)
               SizedBox(
                 width: tileWidth,
-                child: _StatTile(icon: icon, value: value, label: label),
+                child: _entrance(
+                  2 + index,
+                  _StatTile(icon: icon, value: value, label: label),
+                ),
               ),
           ],
         );
