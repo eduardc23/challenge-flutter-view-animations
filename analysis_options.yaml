@@ -3,3 +3,4 @@ analyzer:
     - _pendiente/**
     - build/**
     - android/**
+    - ios/**

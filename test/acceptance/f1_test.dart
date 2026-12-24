@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import '../../lib/core/services/responsive_layout_service.dart';
-import '../../lib/presentation/widgets/responsive_screen_widget.dart';
+import 'package:reto/core/services/responsive_layout_service.dart';
+import 'package:reto/presentation/widgets/responsive_screen_widget.dart';
 
 class MockScreenData {
   final Size size;

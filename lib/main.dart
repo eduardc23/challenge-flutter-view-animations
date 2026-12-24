@@ -6,7 +6,6 @@ import 'core/services/responsive_layout_service.dart';
 import 'core/services/animation_controller_service.dart';
 import 'core/services/declarative_ui_builder.dart';
 import 'presentation/widgets/responsive_screen_widget.dart';
-import 'presentation/widgets/animated_responsive_screen_widget.dart';
 
 void main() {
   runApp(

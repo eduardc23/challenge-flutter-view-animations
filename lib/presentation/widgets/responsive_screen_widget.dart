@@ -1,33 +1,104 @@
-// TODO(reto): archivo stubbeado; implementa los cuerpos.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/constants/breakpoints.dart';
+import '../../core/models/trail.dart';
 import '../../core/services/responsive_layout_service.dart';
+import 'trail/trail_hero.dart';
+import 'trail/trail_info.dart';
 
 class ResponsiveScreenWidget extends StatelessWidget {
   final ResponsiveLayoutService? layoutService;
+  final Trail trail;
 
   const ResponsiveScreenWidget({
     super.key,
     this.layoutService,
+    this.trail = Trail.sample,
   });
+
+  static const double _maxInfoWidth = 640;
+
+  static const Size _minInfoSize = Size(200, 80);
 
   @override
   Widget build(BuildContext context) {
-    throw UnimplementedError('TODO(reto): build');
+    final service = layoutService ?? context.read<ResponsiveLayoutService>();
+    final orientation = service.getOrientation(context);
+    final aspectRatio = service.calculateAspectRatio(context);
+
+    return Scaffold(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = constraints.biggest;
+          if (size.width < _minInfoSize.width ||
+              size.height < _minInfoSize.height) {
+            return _buildHero();
+          }
+          return orientation == Orientation.portrait
+              ? _buildPortraitLayout(size, aspectRatio)
+              : _buildLandscapeLayout(size);
+        },
+      ),
+    );
   }
 
-  Color _getBackgroundColor(Orientation orientation) {
-    throw UnimplementedError('TODO(reto): _getBackgroundColor');
+  Widget _buildPortraitLayout(Size size, double aspectRatio) {
+    final heroFactor = aspectRatio < 0.6 ? 0.45 : 0.35;
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          SizedBox(
+            width: size.width,
+            height: size.height * heroFactor,
+            child: _buildHero(),
+          ),
+          SafeArea(top: false, child: _buildInfo(size.width)),
+        ],
+      ),
+    );
   }
 
-  Widget _buildOrientationIndicator(Orientation orientation) {
-    throw UnimplementedError('TODO(reto): _buildOrientationIndicator');
+  Widget _buildLandscapeLayout(Size size) {
+    final infoWidth = math.min(size.width * 0.5, _maxInfoWidth);
+    return Row(
+      children: [
+        Expanded(child: _buildHero()),
+        SizedBox(
+          width: infoWidth,
+          child: SafeArea(
+            left: false,
+            child: SingleChildScrollView(child: _buildInfo(infoWidth)),
+          ),
+        ),
+      ],
+    );
   }
 
-  Widget _buildAspectRatioDisplay(double aspectRatio) {
-    throw UnimplementedError('TODO(reto): _buildAspectRatioDisplay');
+  Widget _buildHero() {
+    return TrailHero(
+      imageUrl: trail.imageUrl,
+      semanticLabel: 'Foto de ${trail.name}',
+    );
   }
 
-  Widget _buildResponsiveContainer(double aspectRatio, BoxConstraints constraints) {
-    throw UnimplementedError('TODO(reto): _buildResponsiveContainer');
+  Widget _buildInfo(double availableWidth) {
+    final spacing = _getSpacing(availableWidth);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxInfoWidth),
+        child: Padding(
+          padding: EdgeInsets.all(spacing),
+          child: TrailInfo(trail: trail, spacing: spacing),
+        ),
+      ),
+    );
+  }
+
+  double _getSpacing(double availableWidth) {
+    if (availableWidth >= Breakpoints.expanded) return 32;
+    if (availableWidth >= Breakpoints.medium) return 24;
+    return 16;
   }
 }
