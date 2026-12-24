@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
+import '../../core/models/app_state.dart';
 import '../../core/services/animation_controller_service.dart';
 import '../../core/services/responsive_layout_service.dart';
 import 'responsive_screen_widget.dart';
+import 'state_panel_sheet.dart';
 
 class AnimatedResponsiveScreenWidget extends StatefulWidget {
   final AnimationControllerService? animationService;
@@ -26,6 +29,7 @@ class _AnimatedResponsiveScreenWidgetState
 
   late final AnimationControllerService _animationService;
   late final ResponsiveLayoutService _layoutService;
+  late final AppState? _appState;
   AnimationController? _animationController;
   Animation<double> _animation = kAlwaysCompleteAnimation;
   Orientation? _previousOrientation;
@@ -38,6 +42,7 @@ class _AnimatedResponsiveScreenWidgetState
         widget.animationService ?? context.read<AnimationControllerService>();
     _layoutService =
         widget.layoutService ?? context.read<ResponsiveLayoutService>();
+    _appState = context.read<AppState?>();
     _initializeAnimation();
   }
 
@@ -48,7 +53,9 @@ class _AnimatedResponsiveScreenWidgetState
         duration: _entranceDuration,
       );
       _animationController = controller;
-      controller.value = 1;
+      controller
+        ..value = 1
+        ..addListener(_handleAnimationTick);
       _animation = controller;
       _hasError = false;
     } catch (error, stackTrace) {
@@ -78,6 +85,28 @@ class _AnimatedResponsiveScreenWidgetState
         _previousOrientation != null && _previousOrientation != orientation;
     _previousOrientation = orientation;
     if (hasRotated) _startAnimation();
+    _scheduleStateSync(orientation, MediaQuery.sizeOf(context));
+  }
+
+  void _scheduleStateSync(Orientation orientation, Size screenSize) {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _appState
+        ?..updateScreenSize(screenSize)
+        ..updateOrientation(orientation);
+      _syncAnimationState();
+    });
+  }
+
+  void _handleAnimationTick() {
+    final isBuilding = SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks;
+    if (!isBuilding) _syncAnimationState();
+  }
+
+  void _syncAnimationState() {
+    _appState?.updateAnimationProgress(_animation.value);
+    if (!_animation.isAnimating) _appState?.finishAnimation();
   }
 
   void _startAnimation() {
@@ -119,6 +148,9 @@ class _AnimatedResponsiveScreenWidgetState
         ResponsiveScreenWidget(
           layoutService: _layoutService,
           entrance: _animation,
+          onShowState: _appState == null
+              ? null
+              : () => StatePanelSheet.show(context),
         ),
         if (_hasError)
           Align(
