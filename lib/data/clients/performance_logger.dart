@@ -1,4 +1,3 @@
-// TODO(reto): archivo stubbeado; implementa los cuerpos.
 import 'package:flutter/foundation.dart';
 import 'logger_client.dart';
 
@@ -8,46 +7,60 @@ class PerformanceLogger {
   PerformanceLogger(this._loggerClient);
 
   void logRenderTime(String widgetName, Duration duration) {
-    throw UnimplementedError('TODO(reto): logRenderTime');
+    logInfo('Render de $widgetName: ${_formatMs(duration)}');
   }
 
   void logFrameDrop(Duration frameTime) {
-    throw UnimplementedError('TODO(reto): logFrameDrop');
+    logWarning('Frame perdido: ${_formatMs(frameTime)}');
   }
 
   void logMemoryUsage(int usedBytes, int totalBytes) {
-    throw UnimplementedError('TODO(reto): logMemoryUsage');
+    logInfo('Memoria: ${_formatMb(usedBytes)} de ${_formatMb(totalBytes)}');
   }
 
   void logLayoutPass(String widgetName, int widgetCount) {
-    throw UnimplementedError('TODO(reto): logLayoutPass');
+    logDebug('Layout de $widgetName: $widgetCount widgets');
   }
 
   void logPaintPass(String widgetName, int paintedWidgets) {
-    throw UnimplementedError('TODO(reto): logPaintPass');
+    logDebug('Pintado de $widgetName: $paintedWidgets widgets');
   }
 
   void logBuildPass(String widgetName, Duration buildTime) {
-    throw UnimplementedError('TODO(reto): logBuildPass');
+    logInfo('Build de $widgetName: ${_formatMs(buildTime)}');
   }
 
   void logPerformanceMetric(String metricName, double value, String unit) {
-    throw UnimplementedError('TODO(reto): logPerformanceMetric');
+    logInfo('$metricName: ${value.toStringAsFixed(2)} $unit');
   }
 
   void logError(String widgetName, String errorMessage) {
-    throw UnimplementedError('TODO(reto): logError');
+    _safely(() => _loggerClient.error('Error en $widgetName: $errorMessage'));
   }
 
   void logInfo(String message) {
-    throw UnimplementedError('TODO(reto): logInfo');
+    _safely(() => _loggerClient.info(message));
   }
 
   void logDebug(String message) {
-    throw UnimplementedError('TODO(reto): logDebug');
+    _safely(() => _loggerClient.debug(message));
   }
 
   void logWarning(String message) {
-    throw UnimplementedError('TODO(reto): logWarning');
+    _safely(() => _loggerClient.warning(message));
   }
+
+  void _safely(VoidCallback log) {
+    try {
+      log();
+    } catch (error) {
+      debugPrint('No se pudo registrar la métrica: $error');
+    }
+  }
+
+  String _formatMs(Duration duration) =>
+      '${(duration.inMicroseconds / 1000).toStringAsFixed(2)} ms';
+
+  String _formatMb(int bytes) =>
+      '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
 }
