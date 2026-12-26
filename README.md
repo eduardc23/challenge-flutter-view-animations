@@ -1,5 +1,7 @@
 # Implementación de vistas y animaciones en Flutter
 
+> **[Ver la solución](docs/solucion.md):** demo en iOS y web, qué se hizo en cada fase y cómo ejecutarla.
+
 El objetivo de este reto es profundizar en la creación de interfaces responsivas y adaptativas en Flutter, considerando casos borde para soporte a multiplataformas. Deberás revisar las pantallas para verificar que las medidas estén de acuerdo al diseño, crear pantallas que sirvan para portrait y landscape considerando los cambios en densidades de pantalla diferentes, explicar los principios de animación y interpretar la programación declarativa.
 
 ## Informacion General
