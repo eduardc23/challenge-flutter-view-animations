@@ -46,7 +46,18 @@ Detalle de una ruta de senderismo que se adapta a portrait y landscape, anima el
 
 ## Cómo ejecutarla
 
-Requiere [FVM](https://fvm.app), que instala la versión de Flutter del proyecto (3.50.4).
+**Requisitos**
+
+| Herramienta | Versión |
+|---|---|
+| Flutter | **3.50.4** (incluye Dart 3.14.4) |
+| [FVM](https://fvm.app) | Recomendado: instala esa versión sin cambiar la que ya tengas |
+| Xcode | Solo para iOS |
+| Google Chrome | Solo para web |
+
+El enunciado menciona Flutter 3.27, pero el proyecto necesita Flutter 3.47 o superior. Se desarrolló y probó con la 3.50.4. Con una versión anterior, `pub get` falla con el mensaje `version solving failed`.
+
+**Con FVM**
 
 ```bash
 fvm install
@@ -55,10 +66,12 @@ fvm flutter run            # iOS
 fvm flutter run -d chrome  # Web: cambia el ancho de la ventana para ver la animación
 ```
 
-Para verificarla:
+**Sin FVM:** si `flutter --version` muestra 3.50.4, usa los mismos comandos sin `fvm` y omite `fvm install`.
+
+**Para verificarla**
 
 ```bash
-fvm flutter analyze --no-fatal-infos --no-fatal-warnings
+fvm flutter analyze
 fvm flutter test
 ```
 

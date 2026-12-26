@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Modelo de estado global de la aplicación.
 /// Contiene información sobre la orientación actual, el tamaño de la pantalla

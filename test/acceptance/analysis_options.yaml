@@ -1,0 +1,7 @@
+# Las pruebas del reto son de solo lectura: se silencian sus avisos en lugar de editarlas.
+analyzer:
+  errors:
+    deprecated_member_use: ignore
+    unused_element: ignore
+    unused_element_parameter: ignore
+    unused_import: ignore
