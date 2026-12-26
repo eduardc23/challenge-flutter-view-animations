@@ -30,7 +30,7 @@ class Trail {
     location: 'Parque Natural Sierra Alta',
     imageUrl:
         'https://images.unsplash.com/photo-1439853949127-fa647821eba0'
-        '?w=1600&q=80',
+        '?w=1200&q=80',
     rating: 4.8,
     reviewCount: 326,
     distanceKm: 12.4,
